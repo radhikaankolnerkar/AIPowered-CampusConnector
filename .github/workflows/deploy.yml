@@ -20,27 +20,27 @@ jobs:
         node-version: 18.x
         cache: 'npm'
         cache-dependency-path: |
-          server/package-lock.json
-          client/package-lock.json
+          backend/package-lock.json
+          frontend/package-lock.json
 
     # 1. Compile and Validate Server Backend
     - name: Install Server Dependencies
       run: |
-        cd server
+        cd backend
         npm ci
 
     - name: Build Server
       run: |
-        cd server
+        cd backend
         npm run build
 
     # 2. Compile and Validate Client Frontend
     - name: Install Client Dependencies
       run: |
-        cd client
+        cd frontend
         npm ci
 
     - name: Build Client
       run: |
-        cd client
+        cd frontend
         npm run build
