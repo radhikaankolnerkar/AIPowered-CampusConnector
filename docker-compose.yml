@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: cc_mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - campusconnect_network
+
+  redis:
+    image: redis:alpine
+    container_name: cc_redis
+    ports:
+      - "6379:6379"
+    networks:
+      - campusconnect_network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cc_backend
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - MONGO_URI=mongodb://mongodb:27017/campusconnect
+      - REDIS_URL=redis://redis:6379
+      - NODE_ENV=production
+    depends_on:
+      - mongodb
+      - redis
+    networks:
+      - campusconnect_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: cc_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - campusconnect_network
+
+volumes:
+  mongo_data:
+
+networks:
+  campusconnect_network:
+    driver: bridge

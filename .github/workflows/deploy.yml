@@ -1,0 +1,46 @@
+name: AIPowered CampusConnector CI/CD Workflow
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test_and_build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v3
+
+    - name: Setup Node.js Environment
+      uses: actions/setup-node@v3
+      with:
+        node-version: 18.x
+        cache: 'npm'
+        cache-dependency-path: |
+          server/package-lock.json
+          client/package-lock.json
+
+    # 1. Compile and Validate Server Backend
+    - name: Install Server Dependencies
+      run: |
+        cd server
+        npm ci
+
+    - name: Build Server
+      run: |
+        cd server
+        npm run build
+
+    # 2. Compile and Validate Client Frontend
+    - name: Install Client Dependencies
+      run: |
+        cd client
+        npm ci
+
+    - name: Build Client
+      run: |
+        cd client
+        npm run build
